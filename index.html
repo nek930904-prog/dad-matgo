@@ -1,0 +1,1763 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#0e3b24" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="아빠 맞고" />
+<link rel="manifest" href="./manifest.json" />
+<link rel="apple-touch-icon" href="./assets/icon-192.png" />
+<title>아빠 전용 맞고 · 광고 0%</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: #081810;
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+    user-select: none; -webkit-user-select: none;
+  }
+
+  .app {
+    width: 100%; height: 100%; max-width: 480px; margin: 0 auto;
+    position: relative; overflow: hidden;
+    background: radial-gradient(ellipse at 50% 42%, #1d6b42 0%, #134a2e 58%, #092918 100%);
+    box-shadow: 0 0 50px rgba(0,0,0,0.75);
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: max(8px, env(safe-area-inset-top)) 9px max(8px, env(safe-area-inset-bottom));
+    transition: transform 0.08s ease;
+  }
+  .app.shake-hit { animation: boardShake 0.22s ease; }
+  @keyframes boardShake {
+    0%, 100% { transform: translate(0, 0); }
+    25% { transform: translate(-4px, 3px); }
+    50% { transform: translate(4px, -3px); }
+    75% { transform: translate(-3px, -2px); }
+  }
+  .app::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0.07;
+    background-image: radial-gradient(#ffffff 0.7px, transparent 0.7px);
+    background-size: 6px 6px;
+  }
+
+  /* 상단 헤더 */
+  .top-bar {
+    position: relative; z-index: 6; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: space-between; gap: 4px;
+    padding: 2px 2px 5px;
+  }
+  .brand {
+    display: flex; align-items: center; gap: 5px;
+    color: #fff6df; font-size: 15px; font-weight: 900; letter-spacing: -0.02em;
+    text-shadow: 0 2px 6px rgba(0,0,0,0.45);
+  }
+  .badge-free {
+    font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 999px;
+    background: linear-gradient(135deg, #ffe07d, #d4922a); color: #2a1604;
+  }
+  .top-btns { display: flex; gap: 4px; }
+  .t-btn {
+    padding: 5px 8px; border-radius: 9px; border: 1px solid rgba(255,235,190,0.34);
+    background: rgba(8, 22, 14, 0.62); color: #fff6e2;
+    font-size: 11.5px; font-weight: 800; cursor: pointer;
+  }
+  .t-btn:active { transform: scale(0.94); }
+
+  /* 판마다 대박 미션 바 */
+  .mission-bar {
+    position: relative; z-index: 5; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    margin-bottom: 5px; padding: 5px 10px; border-radius: 11px;
+    background: linear-gradient(90deg, rgba(168, 36, 28, 0.78), rgba(188, 114, 22, 0.78));
+    border: 1px solid rgba(255, 226, 132, 0.55);
+    color: #fff9e6; font-size: 12px; font-weight: 800;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.28);
+  }
+  .mission-bar.done {
+    background: linear-gradient(90deg, rgba(32, 138, 76, 0.9), rgba(212, 152, 24, 0.9));
+    border-color: #9effbf;
+  }
+  .mission-mult {
+    background: #ffe066; color: #2b1300; font-size: 11px; font-weight: 900;
+    padding: 2px 7px; border-radius: 999px; flex-shrink: 0;
+  }
+
+  /* 상대(동네 고수 5단계) 영역 */
+  .opp-box {
+    position: relative; z-index: 4; flex-shrink: 0;
+    background: rgba(7, 22, 14, 0.5); border: 1px solid rgba(255, 232, 180, 0.24);
+    border-radius: 13px; padding: 6px 9px;
+  }
+  .row-between { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .p-info { display: flex; align-items: center; gap: 7px; min-width: 0; }
+  .p-ico {
+    width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0;
+    background: linear-gradient(135deg, #f2c97d, #b87a2e);
+    display: flex; align-items: center; justify-content: center; font-size: 18px;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.35); cursor: pointer;
+  }
+  .p-name { color: #fff4da; font-size: 13px; font-weight: 800; white-space: nowrap; }
+  .p-sub { color: #ffd978; font-size: 10.5px; font-weight: 700; }
+  .score-box {
+    display: flex; align-items: baseline; gap: 4px; flex-shrink: 0;
+    background: rgba(0,0,0,0.44); border: 1px solid rgba(255,220,140,0.36);
+    padding: 3px 9px; border-radius: 10px;
+  }
+  .score-lbl { font-size: 10.5px; color: #d6e8dc; font-weight: 700; }
+  .score-val { font-size: 18px; font-weight: 900; color: #ffe07d; }
+
+  .opp-mid {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 5px;
+  }
+  .opp-backs { display: flex; gap: 2px; flex-wrap: nowrap; overflow: hidden; }
+  .mini-back {
+    width: 15px; height: 23px; border-radius: 3px; flex-shrink: 0;
+    background: #9e1b1b url('./assets/back.webp') center/cover no-repeat;
+    border: 1px solid #e7b56b;
+  }
+
+  /* 먹은 패 실제 화투 미니 카드 펼치기 영역 */
+  .cap-tray {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: 5px;
+  }
+  .cap-group {
+    background: rgba(0, 0, 0, 0.28); border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 8px; padding: 3px 4px; min-height: 44px;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .cap-group.hot {
+    background: rgba(255, 200, 66, 0.18); border-color: rgba(255, 218, 102, 0.55);
+  }
+  .cap-g-head {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 9.5px; font-weight: 800; color: #dfeee4; margin-bottom: 2px;
+  }
+  .cap-group.hot .cap-g-head { color: #ffe588; }
+  .cap-cards-strip {
+    display: flex; align-items: center; overflow: hidden; height: 30px; padding-left: 1px;
+  }
+  .cap-mini {
+    width: 20px; height: 30px; border-radius: 3px; flex-shrink: 0;
+    margin-left: -9px; border: 1px solid rgba(255,235,190,0.55);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.5); overflow: hidden; background: #9e1b1b;
+  }
+  .cap-mini:first-child { margin-left: 0; }
+  .cap-mini img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .opp-box .cap-group { min-height: 36px; padding: 2px 3px; }
+  .opp-box .cap-cards-strip { height: 24px; }
+  .opp-box .cap-mini { width: 16px; height: 24px; margin-left: -7px; }
+  .opp-box .cap-mini:first-child { margin-left: 0; }
+
+  /* 중앙 화투판 (바닥패 + 더미) */
+  .board-wrap {
+    position: relative; z-index: 3; flex: 1; min-height: 0;
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 4px 2px;
+  }
+  .board-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px 5px;
+    align-items: center; justify-items: center;
+  }
+
+  /* 화투패 카드 */
+  .hwatu {
+    width: 60px; height: 92px; border-radius: 6px; position: relative;
+    background: #b82424;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.48);
+    overflow: hidden; cursor: pointer;
+    transition: transform 0.16s cubic-bezier(.22,.9,.35,1), box-shadow 0.16s;
+  }
+  .hwatu img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+  .hwatu .m-tag {
+    position: absolute; top: 2px; left: 2px;
+    background: rgba(18, 12, 8, 0.8); color: #fff8e6;
+    font-size: 9px; font-weight: 900; padding: 1px 4px; border-radius: 4px;
+    pointer-events: none;
+  }
+  .hwatu .k-tag {
+    position: absolute; top: 2px; right: 2px;
+    font-size: 8.5px; font-weight: 900; padding: 1px 4px; border-radius: 4px;
+    pointer-events: none;
+  }
+  .k-gwang { background: #d49415; color: #fff; }
+  .k-godori { background: #1c74d4; color: #fff; }
+  .k-hong { background: #cc2244; color: #fff; }
+  .k-cheong { background: #1e52b8; color: #fff; }
+  .k-cho { background: #b54524; color: #fff; }
+  .k-ssang { background: #8630c7; color: #fff; }
+  .k-bonus { background: linear-gradient(135deg, #ffe066, #d48c16); color: #2b1300; }
+
+  .hwatu.can-match {
+    box-shadow: 0 0 0 2.5px #ffe15c, 0 0 13px rgba(255, 218, 74, 0.7);
+  }
+  .hwatu.selected {
+    transform: translateY(-13px) scale(1.07);
+    z-index: 8;
+    box-shadow: 0 0 0 3px #7dffaa, 0 12px 24px rgba(0,0,0,0.65);
+  }
+  .hwatu.selected::after {
+    content: "한번 더!";
+    position: absolute; bottom: 2px; left: 50%; transform: translateX(-50%);
+    background: #27c768; color: #052410; font-size: 9.5px; font-weight: 900;
+    padding: 1px 5px; border-radius: 999px; white-space: nowrap;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.5);
+  }
+  .hwatu.board-target {
+    box-shadow: 0 0 0 3.5px #7dffaa, 0 0 24px rgba(125, 255, 170, 0.95);
+    transform: translateY(-5px) scale(1.06);
+  }
+  .hwatu.stack-extra::after {
+    content: attr(data-stack);
+    position: absolute; bottom: 2px; right: 2px;
+    background: #ffcf33; color: #241100; font-size: 9.5px; font-weight: 900;
+    padding: 1px 5px; border-radius: 999px; box-shadow: 0 2px 5px rgba(0,0,0,0.45);
+  }
+  .hwatu.puk-mark::before {
+    content: "뻑!";
+    position: absolute; bottom: 2px; left: 2px; z-index: 3;
+    background: #d92626; color: #fff; font-size: 9.5px; font-weight: 900;
+    padding: 1px 5px; border-radius: 5px;
+  }
+
+  /* 중앙 더미 */
+  .deck-slot {
+    width: 60px; height: 92px; border-radius: 7px; position: relative;
+    background: #961818 url('./assets/back.webp') center/cover no-repeat;
+    border: 2px solid #f0c26b;
+    box-shadow: 3px 3px 0 #5a0c0c, 5px 5px 0 #3b0707, 0 6px 14px rgba(0,0,0,0.52);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  .deck-pill {
+    background: rgba(18, 8, 8, 0.84); border: 1px solid #f2c972;
+    padding: 2.5px 7px; border-radius: 999px; text-align: center;
+  }
+  .deck-cnt { font-size: 16px; font-weight: 900; color: #ffe8a3; line-height: 1.1; }
+  .deck-lbl { font-size: 9px; font-weight: 700; color: #f6e4c4; }
+
+  /* 내 영역 (점수 + 먹은 패 펼치기 + 10장 손패 5x2) */
+  .my-box {
+    position: relative; z-index: 4; flex-shrink: 0;
+    background: rgba(7, 22, 14, 0.65); border: 1.5px solid rgba(255, 224, 146, 0.36);
+    border-radius: 15px; padding: 7px 8px 8px;
+  }
+  .my-box.my-turn {
+    border-color: #ffe066;
+    box-shadow: 0 0 18px rgba(255, 220, 92, 0.25);
+  }
+  .my-hand {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px 5px;
+    justify-items: center; margin-top: 6px;
+  }
+  .my-hand .hwatu { width: 64px; height: 96px; }
+  .my-hand .hwatu.dim { opacity: 0.62; pointer-events: none; }
+
+  /* 날아가는 카드 & 착! 타격 링 */
+  .fly-card {
+    position: fixed; z-index: 60; pointer-events: none;
+    border-radius: 7px; overflow: hidden;
+    box-shadow: 0 14px 28px rgba(0,0,0,0.65), 0 0 0 2px #ffe070;
+    transition: transform 0.24s cubic-bezier(.18,.88,.32,1.08), opacity 0.24s;
+  }
+  .fly-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .slap-ring {
+    position: fixed; z-index: 55; pointer-events: none;
+    width: 74px; height: 74px; margin-left: -37px; margin-top: -37px;
+    border-radius: 50%; border: 4px solid #ffe478;
+    box-shadow: 0 0 20px rgba(255, 224, 100, 0.9);
+    animation: slapPop 0.34s ease-out forwards;
+  }
+  @keyframes slapPop {
+    0% { transform: scale(0.35); opacity: 1; }
+    100% { transform: scale(1.75); opacity: 0; }
+  }
+
+  /* 찰진 중앙 FX 배너 */
+  #fx-banner {
+    position: absolute; top: 43%; left: 50%; transform: translate(-50%, -50%) scale(0.7);
+    z-index: 35; pointer-events: none; white-space: nowrap;
+    background: linear-gradient(135deg, rgba(196, 30, 30, 0.96), rgba(235, 134, 24, 0.96));
+    border: 2.5px solid #ffe484; border-radius: 18px;
+    padding: 9px 20px; color: #fffdf5; font-size: 19px; font-weight: 900;
+    text-shadow: 0 3px 8px rgba(0,0,0,0.45);
+    box-shadow: 0 14px 32px rgba(0,0,0,0.55);
+    opacity: 0; transition: opacity 0.18s, transform 0.22s cubic-bezier(.22,1.2,.36,1);
+  }
+  #fx-banner.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+
+  /* 뒤집은 패 미리보기 */
+  #flip-preview {
+    position: absolute; top: 43%; left: 50%; transform: translate(-50%, -50%) scale(0.8);
+    z-index: 28; pointer-events: none; opacity: 0;
+    transition: opacity 0.14s, transform 0.18s; text-align: center;
+  }
+  #flip-preview.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  #flip-preview .hwatu {
+    width: 88px; height: 134px; margin: 0 auto;
+    box-shadow: 0 0 0 3px #ffe270, 0 18px 36px rgba(0,0,0,0.72);
+  }
+  #flip-preview .fp-lbl {
+    margin-top: 5px; display: inline-block; padding: 3px 11px; border-radius: 999px;
+    background: rgba(15, 10, 5, 0.88); color: #ffe699; font-size: 12px; font-weight: 800;
+  }
+
+  /* 모달 */
+  .modal-bg {
+    position: absolute; inset: 0; z-index: 50;
+    background: rgba(4, 14, 9, 0.78); backdrop-filter: blur(5px);
+    display: none; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-bg.open { display: flex; }
+  .modal-card {
+    width: 100%; max-width: 365px; border-radius: 22px; padding: 18px 16px;
+    background: linear-gradient(165deg, #16442b, #0d2b1b);
+    border: 2px solid #e6be6c; color: #fff8ea; text-align: center;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.68);
+  }
+  .modal-title { font-size: 21px; font-weight: 900; color: #ffe285; margin-bottom: 8px; }
+  .modal-desc { font-size: 13.5px; line-height: 1.55; color: #e4f2e8; margin-bottom: 14px; white-space: pre-line; }
+  .modal-btns { display: flex; gap: 9px; }
+  .m-btn {
+    flex: 1; padding: 13px 10px; border-radius: 13px; border: 2px solid #ffe48a;
+    font-size: 16px; font-weight: 900; cursor: pointer;
+    box-shadow: 0 6px 14px rgba(0,0,0,0.35);
+  }
+  .m-btn:active { transform: scale(0.96); }
+  .m-btn-red { background: linear-gradient(135deg, #e8453c, #b51f18); color: #fff; }
+  .m-btn-gold { background: linear-gradient(135deg, #f2be44, #c98618); color: #241200; }
+  .m-btn-dark { background: rgba(255,255,255,0.12); color: #fff6e0; border-color: rgba(255,230,170,0.4); }
+
+  .pick-row { display: flex; justify-content: center; gap: 16px; margin: 12px 0 6px; }
+  .pick-row .hwatu { width: 92px; height: 140px; }
+
+  .score-breakdown {
+    background: rgba(0,0,0,0.34); border-radius: 14px; padding: 10px 12px;
+    text-align: left; font-size: 13px; line-height: 1.65; color: #f2f7f3; margin-bottom: 12px;
+  }
+  .score-total { font-size: 25px; font-weight: 900; color: #7dffaa; margin: 4px 0 10px; }
+
+  /* 동네 고수 5단계 리그 (5 -> 7 -> 10 -> 13 -> 15 = 총 50명 도장 깨기!) */
+  .tier-tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-bottom: 10px; }
+  .tier-tab {
+    padding: 6px 2px; border-radius: 10px; border: 1px solid rgba(255,230,170,0.28);
+    background: rgba(255,255,255,0.07); color: #e8f4ec; font-size: 11px; font-weight: 800;
+    cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px;
+  }
+  .tier-tab.active { background: rgba(255, 212, 92, 0.28); border-color: #ffe066; color: #ffe896; }
+  .tier-tab .t-cnt { font-size: 9.5px; opacity: 0.9; }
+  .stage-list {
+    display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px;
+    max-height: 310px; overflow-y: auto; padding-right: 2px;
+  }
+  .stage-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 11px; border-radius: 12px; cursor: pointer;
+    background: rgba(255,255,255,0.08); border: 1.5px solid rgba(255,230,170,0.22);
+    color: #fff7e6; text-align: left;
+  }
+  .stage-item.active { background: rgba(255, 212, 92, 0.24); border-color: #ffe066; }
+  .stage-item.cleared { border-color: rgba(125, 255, 170, 0.45); }
+  .st-l { display: flex; align-items: center; gap: 8px; }
+  .st-ico { font-size: 20px; }
+  .st-name { font-size: 13px; font-weight: 900; }
+  .st-sub { font-size: 10.5px; color: #d8eadc; }
+  .st-badge { font-size: 11px; font-weight: 900; color: #ffe07d; white-space: nowrap; }
+
+  /* 첫 화면 (타이틀 로비 · 모드 선택) */
+  #home-screen {
+    position: absolute; inset: 0; z-index: 45;
+    background: radial-gradient(ellipse at 50% 28%, #1f6f45 0%, #104027 55%, #072013 100%);
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: max(22px, env(safe-area-inset-top)) 18px max(20px, env(safe-area-inset-bottom));
+    color: #fff8ea;
+  }
+  #home-screen.hide { display: none; }
+  .home-hero { text-align: center; padding-top: 8px; }
+  .home-cards-fan {
+    display: flex; justify-content: center; align-items: flex-end; gap: 0; margin-bottom: 14px; height: 112px;
+  }
+  .fan-c {
+    width: 66px; height: 100px; border-radius: 7px; overflow: hidden;
+    border: 2px solid #f0c26b; box-shadow: 0 10px 22px rgba(0,0,0,0.55);
+    margin: 0 -10px; background: #b82424;
+  }
+  .fan-c img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .fan-c.f1 { transform: rotate(-14deg) translateY(8px); }
+  .fan-c.f2 { transform: rotate(-5deg) translateY(1px); z-index: 2; }
+  .fan-c.f3 { transform: rotate(5deg) translateY(1px); z-index: 3; }
+  .fan-c.f4 { transform: rotate(14deg) translateY(8px); z-index: 2; }
+  .home-badge {
+    display: inline-block; padding: 4px 12px; border-radius: 999px;
+    background: linear-gradient(135deg, #ffe07d, #d4922a); color: #2b1400;
+    font-size: 12px; font-weight: 900; margin-bottom: 8px;
+  }
+  .home-title {
+    font-size: 30px; font-weight: 900; letter-spacing: -0.03em; color: #fff8e2;
+    text-shadow: 0 4px 14px rgba(0,0,0,0.5); margin-bottom: 5px;
+  }
+  .home-sub { font-size: 13.5px; color: #cde6d6; font-weight: 600; }
+
+  .home-stats {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 14px 0 12px;
+  }
+  .stat-pill {
+    background: rgba(0, 0, 0, 0.34); border: 1px solid rgba(255, 226, 148, 0.3);
+    border-radius: 13px; padding: 9px 6px; text-align: center;
+  }
+  .stat-lbl { font-size: 11px; color: #c7e0cf; font-weight: 700; }
+  .stat-val { font-size: 16px; font-weight: 900; color: #ffe386; margin-top: 2px; }
+
+  .mode-list { display: flex; flex-direction: column; gap: 10px; }
+  .mode-card {
+    width: 100%; border-radius: 17px; padding: 14px 15px; cursor: pointer;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    text-align: left; border: 2px solid rgba(255, 224, 140, 0.45);
+    color: #fffaf0; box-shadow: 0 8px 20px rgba(0,0,0,0.38);
+    transition: transform 0.14s ease;
+  }
+  .mode-card:active { transform: scale(0.97); }
+  .mode-card.m-dojo { background: linear-gradient(135deg, #c73228, #8c1b14); border-color: #ffe285; }
+  .mode-card.m-free { background: linear-gradient(135deg, #216641, #14442b); border-color: #9de8b8; }
+  .mode-card.m-speed { background: linear-gradient(135deg, #b87a1c, #7a4b0b); border-color: #ffd978; }
+  .mc-left { display: flex; align-items: center; gap: 12px; }
+  .mc-ico { font-size: 28px; flex-shrink: 0; }
+  .mc-title { font-size: 17px; font-weight: 900; margin-bottom: 2px; }
+  .mc-desc { font-size: 12px; opacity: 0.92; font-weight: 600; line-height: 1.35; }
+  .mc-arrow { font-size: 18px; font-weight: 900; opacity: 0.9; }
+
+  .home-free-diffs {
+    display: flex; gap: 6px; margin-top: 8px;
+  }
+  .diff-pill {
+    flex: 1; padding: 7px 4px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.3);
+    background: rgba(0,0,0,0.28); color: #fff6e4; font-size: 12.5px; font-weight: 800; cursor: pointer;
+  }
+  .diff-pill.active { background: #ffe066; color: #241200; border-color: #fff3b0; }
+
+  .home-footer {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding-top: 10px; font-size: 12px; color: #bfe0cb;
+  }
+
+  @media (max-height: 760px) {
+    .hwatu { width: 52px; height: 80px; }
+    .deck-slot { width: 52px; height: 80px; }
+    .my-hand .hwatu { width: 56px; height: 84px; }
+  }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <!-- 상단 헤더 -->
+  <div class="top-bar">
+    <div class="brand">
+      <button class="t-btn" id="btn-home" title="첫 화면으로">🏠</button>
+      <span>아빠 맞고</span>
+      <span class="badge-free" id="offline-badge">광고 0%</span>
+    </div>
+    <div class="top-btns">
+      <button class="t-btn" id="btn-sound">🔊 소리</button>
+      <button class="t-btn" id="btn-speed">⚡ 보통</button>
+      <button class="t-btn" id="btn-stage">🏆 고수</button>
+      <button class="t-btn" id="btn-new">새 판</button>
+    </div>
+  </div>
+
+  <!-- 첫 화면 (타이틀 로비 · 모드 선택) -->
+  <div id="home-screen">
+    <div class="home-hero">
+      <div class="home-cards-fan">
+        <div class="fan-c f1"><img src="./assets/c01_1.webp" alt="송학광" /></div>
+        <div class="fan-c f2"><img src="./assets/c02_1.webp" alt="고도리" /></div>
+        <div class="fan-c f3"><img src="./assets/c03_1.webp" alt="벚꽃광" /></div>
+        <div class="fan-c f4"><img src="./assets/c08_1.webp" alt="공산광" /></div>
+      </div>
+      <div class="home-badge">✨ 평생 무료 · 광고 0% · 오프라인 가능</div>
+      <div class="home-title">아빠 전용 맞고</div>
+      <div class="home-sub">원하시는 모드를 골라 바로 시작하세요!</div>
+    </div>
+
+    <div>
+      <div class="home-stats">
+        <div class="stat-pill"><div class="stat-lbl">보유 머니</div><div class="stat-val" id="hs-money">50만냥</div></div>
+        <div class="stat-pill"><div class="stat-lbl">전적</div><div class="stat-val" id="hs-record">0승 0패</div></div>
+        <div class="stat-pill"><div class="stat-lbl">도장 깨기</div><div class="stat-val" id="hs-dojo">0 / 50명</div></div>
+      </div>
+
+      <div class="mode-list">
+        <button class="mode-card m-dojo" id="mode-dojo">
+          <div class="mc-left">
+            <div class="mc-ico">🏆</div>
+            <div>
+              <div class="mc-title">동네 고수 50명 도장 깨기</div>
+              <div class="mc-desc" id="mc-dojo-desc">아저씨 5 → 이장님 7 → 복덕방 10 → 고모 13 → 화투왕 15</div>
+            </div>
+          </div>
+          <div class="mc-arrow">▶</div>
+        </button>
+
+        <div class="mode-card m-free" style="flex-direction:column;align-items:stretch;cursor:default;">
+          <div style="display:flex;align-items:center;justify-content:space-between;cursor:pointer;" id="mode-free">
+            <div class="mc-left">
+              <div class="mc-ico">🎴</div>
+              <div>
+                <div class="mc-title">자유 맞고 (연습 · 가볍게 한 판)</div>
+                <div class="mc-desc">원하는 난이도로 부담 없이 정통 7점 맞고</div>
+              </div>
+            </div>
+            <div class="mc-arrow">▶</div>
+          </div>
+          <div class="home-free-diffs" id="home-free-diffs">
+            <button class="diff-pill" data-diff="0">😊 쉬움</button>
+            <button class="diff-pill active" data-diff="1">👍 보통</button>
+            <button class="diff-pill" data-diff="2">🔥 고수</button>
+          </div>
+        </div>
+
+        <button class="mode-card m-speed" id="mode-speed">
+          <div class="mc-left">
+            <div class="mc-ico">⚡</div>
+            <div>
+              <div class="mc-title">스피드 5점 맞고</div>
+              <div class="mc-desc">빠른 패 진행 · 5점부터 바로 고/스톱! 초스피드 한 판</div>
+            </div>
+          </div>
+          <div class="mc-arrow">▶</div>
+        </button>
+      </div>
+    </div>
+
+    <div class="home-footer">
+      <span id="home-offline-note">✈️ 데이터 꺼놔도 100% 작동</span>
+      <button class="t-btn" id="btn-home-sound">🔊 소리 켜짐</button>
+    </div>
+  </div>
+
+  <!-- 판마다 대박 미션 배너 -->
+  <div class="mission-bar" id="mission-bar">
+    <span id="mission-text">🎯 이번 판 미션 불러오는 중...</span>
+    <span class="mission-mult" id="mission-mult">×2배</span>
+  </div>
+
+  <!-- 상대(동네 고수 5단계) 영역 -->
+  <div class="opp-box" id="opp-box">
+    <div class="row-between">
+      <div class="p-info">
+        <div class="p-ico" id="opp-ico" title="상대 고수 바꾸기">🌾</div>
+        <div>
+          <div class="p-name" id="opp-name">마을 이장님</div>
+          <div class="p-sub" id="opp-sub">점당 2,000냥</div>
+        </div>
+      </div>
+      <div class="score-box">
+        <span class="score-lbl">점수</span>
+        <span class="score-val" id="opp-score">0점</span>
+      </div>
+    </div>
+    <div class="opp-mid">
+      <div class="opp-backs" id="opp-backs"></div>
+      <div style="font-size:10.5px;color:#d6e8dc;font-weight:700;" id="opp-quote">"한 판 붙어봅시다!"</div>
+    </div>
+    <div class="cap-tray" id="opp-caps"></div>
+  </div>
+
+  <!-- 중앙 화투판 -->
+  <div class="board-wrap">
+    <div class="board-grid" id="board-grid"></div>
+  </div>
+
+  <!-- 아빠(내) 영역 -->
+  <div class="my-box" id="my-box">
+    <div class="row-between">
+      <div class="p-info">
+        <div class="p-ico">👨🏻</div>
+        <div>
+          <div class="p-name" id="my-name">아빠 (내 차례!)</div>
+          <div class="p-sub" id="my-sub">보유 500,000냥 · 0승 0패</div>
+        </div>
+      </div>
+      <div class="score-box">
+        <span class="score-lbl">내 점수</span>
+        <span class="score-val" id="my-score" style="color:#7dffaa;">0점</span>
+      </div>
+    </div>
+    <div class="cap-tray" id="my-caps"></div>
+    <div class="my-hand" id="my-hand"></div>
+  </div>
+
+  <!-- 중앙 FX 배너 & 뒤집기 미리보기 -->
+  <div id="fx-banner">🐦 고도리! +5점</div>
+  <div id="flip-preview">
+    <div class="hwatu" id="fp-card"></div>
+    <div class="fp-lbl" id="fp-lbl">더미에서 뒤집은 패</div>
+  </div>
+
+  <!-- 고 / 스톱 모달 -->
+  <div class="modal-bg" id="modal-gostop">
+    <div class="modal-card">
+      <div class="modal-title" id="gs-title">🎉 7점 달성!</div>
+      <div class="modal-desc" id="gs-desc">계속 치시겠어요, 여기서 멈추실래요?</div>
+      <div class="modal-btns">
+        <button class="m-btn m-btn-red" id="btn-go">🔥 고!</button>
+        <button class="m-btn m-btn-gold" id="btn-stop">🏆 스톱!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 바닥 2장 중 선택 모달 -->
+  <div class="modal-bg" id="modal-pick">
+    <div class="modal-card">
+      <div class="modal-title">🎴 어느 패를 먹으실래요?</div>
+      <div class="modal-desc">같은 월 패가 2장 깔려 있어요. 유리한 패를 눌러주세요!</div>
+      <div class="pick-row" id="pick-row"></div>
+    </div>
+  </div>
+
+  <!-- 흔들기 모달 -->
+  <div class="modal-bg" id="modal-shake">
+    <div class="modal-card">
+      <div class="modal-title">💥 흔들기 찬스! (×2배)</div>
+      <div class="modal-desc" id="shake-desc">같은 월 패 3장을 들고 계세요! 흔들고 치면 이길 때 점수가 2배가 됩니다.</div>
+      <div class="modal-btns">
+        <button class="m-btn m-btn-red" id="btn-shake-yes">🔥 흔들기 (×2)</button>
+        <button class="m-btn m-btn-dark" id="btn-shake-no">그냥 치기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 동네 고수 5단계(총 50명) 도장 깨기 모달 -->
+  <div class="modal-bg" id="modal-stage">
+    <div class="modal-card">
+      <div class="modal-title" id="stage-modal-title">🏆 도장 깨기 (0 / 50명 격파)</div>
+      <div class="modal-desc" id="stage-modal-desc">티어를 고르고 도전할 상대를 눌러주세요!</div>
+      <div class="tier-tabs" id="tier-tabs"></div>
+      <div class="stage-list" id="stage-list"></div>
+      <div class="modal-btns">
+        <button class="m-btn m-btn-dark" id="btn-stage-close">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 판 종료 결과 모달 -->
+  <div class="modal-bg" id="modal-result">
+    <div class="modal-card">
+      <div class="modal-title" id="res-title">🏆 아빠 승리!</div>
+      <div class="score-total" id="res-total">+18,000냥</div>
+      <div class="score-breakdown" id="res-detail"></div>
+      <div class="modal-btns" id="res-btns">
+        <button class="m-btn m-btn-gold" id="btn-next-round">🎴 다음 판 치기</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  // =========================================================
+  // 1. 정식 48장 + 황금 보너스 쌍피 2장 = 50장 덱
+  // =========================================================
+  const DECK_DEF = [
+    { id:'01_1', img:'./assets/c01_1.webp', m:1, type:'gwang',  sub:'gwang',    name:'1월 송학 광',      badge:'光',   bcls:'k-gwang' },
+    { id:'01_2', img:'./assets/c01_2.webp', m:1, type:'ribbon', sub:'hongdan',  name:'1월 홍단',         badge:'홍단', bcls:'k-hong' },
+    { id:'01_3', img:'./assets/c01_3.webp', m:1, type:'pi',     sub:'pi',       name:'1월 피',           badge:'',     bcls:'' },
+    { id:'01_4', img:'./assets/c01_4.webp', m:1, type:'pi',     sub:'pi',       name:'1월 피',           badge:'',     bcls:'' },
+
+    { id:'02_1', img:'./assets/c02_1.webp', m:2, type:'animal', sub:'godori',   name:'2월 매조(고도리)', badge:'고도리', bcls:'k-godori' },
+    { id:'02_2', img:'./assets/c02_2.webp', m:2, type:'ribbon', sub:'hongdan',  name:'2월 홍단',         badge:'홍단', bcls:'k-hong' },
+    { id:'02_3', img:'./assets/c02_3.webp', m:2, type:'pi',     sub:'pi',       name:'2월 피',           badge:'',     bcls:'' },
+    { id:'02_4', img:'./assets/c02_4.webp', m:2, type:'pi',     sub:'pi',       name:'2월 피',           badge:'',     bcls:'' },
+
+    { id:'03_1', img:'./assets/c03_1.webp', m:3, type:'gwang',  sub:'gwang',    name:'3월 벚꽃 광',      badge:'光',   bcls:'k-gwang' },
+    { id:'03_2', img:'./assets/c03_2.webp', m:3, type:'ribbon', sub:'hongdan',  name:'3월 홍단',         badge:'홍단', bcls:'k-hong' },
+    { id:'03_3', img:'./assets/c03_3.webp', m:3, type:'pi',     sub:'pi',       name:'3월 피',           badge:'',     bcls:'' },
+    { id:'03_4', img:'./assets/c03_4.webp', m:3, type:'pi',     sub:'pi',       name:'3월 피',           badge:'',     bcls:'' },
+
+    { id:'04_1', img:'./assets/c04_1.webp', m:4, type:'animal', sub:'godori',   name:'4월 흑싸리(고도리)', badge:'고도리', bcls:'k-godori' },
+    { id:'04_2', img:'./assets/c04_2.webp', m:4, type:'ribbon', sub:'chodan',   name:'4월 초단',         badge:'초단', bcls:'k-cho' },
+    { id:'04_3', img:'./assets/c04_3.webp', m:4, type:'pi',     sub:'pi',       name:'4월 피',           badge:'',     bcls:'' },
+    { id:'04_4', img:'./assets/c04_4.webp', m:4, type:'pi',     sub:'pi',       name:'4월 피',           badge:'',     bcls:'' },
+
+    { id:'05_1', img:'./assets/c05_1.webp', m:5, type:'animal', sub:'animal',   name:'5월 난초 열끗',    badge:'열끗', bcls:'k-godori' },
+    { id:'05_2', img:'./assets/c05_2.webp', m:5, type:'ribbon', sub:'chodan',   name:'5월 초단',         badge:'초단', bcls:'k-cho' },
+    { id:'05_3', img:'./assets/c05_3.webp', m:5, type:'pi',     sub:'pi',       name:'5월 피',           badge:'',     bcls:'' },
+    { id:'05_4', img:'./assets/c05_4.webp', m:5, type:'pi',     sub:'pi',       name:'5월 피',           badge:'',     bcls:'' },
+
+    { id:'06_1', img:'./assets/c06_1.webp', m:6, type:'animal', sub:'animal',   name:'6월 모란 나비',    badge:'열끗', bcls:'k-godori' },
+    { id:'06_2', img:'./assets/c06_2.webp', m:6, type:'ribbon', sub:'cheongdan',name:'6월 청단',         badge:'청단', bcls:'k-cheong' },
+    { id:'06_3', img:'./assets/c06_3.webp', m:6, type:'pi',     sub:'pi',       name:'6월 피',           badge:'',     bcls:'' },
+    { id:'06_4', img:'./assets/c06_4.webp', m:6, type:'pi',     sub:'pi',       name:'6월 피',           badge:'',     bcls:'' },
+
+    { id:'07_1', img:'./assets/c07_1.webp', m:7, type:'animal', sub:'animal',   name:'7월 멧돼지',       badge:'열끗', bcls:'k-godori' },
+    { id:'07_2', img:'./assets/c07_2.webp', m:7, type:'ribbon', sub:'chodan',   name:'7월 초단',         badge:'초단', bcls:'k-cho' },
+    { id:'07_3', img:'./assets/c07_3.webp', m:7, type:'pi',     sub:'pi',       name:'7월 피',           badge:'',     bcls:'' },
+    { id:'07_4', img:'./assets/c07_4.webp', m:7, type:'pi',     sub:'pi',       name:'7월 피',           badge:'',     bcls:'' },
+
+    { id:'08_1', img:'./assets/c08_1.webp', m:8, type:'gwang',  sub:'gwang',    name:'8월 공산 광',      badge:'光',   bcls:'k-gwang' },
+    { id:'08_2', img:'./assets/c08_2.webp', m:8, type:'animal', sub:'godori',   name:'8월 기러기(고도리)', badge:'고도리', bcls:'k-godori' },
+    { id:'08_3', img:'./assets/c08_3.webp', m:8, type:'pi',     sub:'pi',       name:'8월 피',           badge:'',     bcls:'' },
+    { id:'08_4', img:'./assets/c08_4.webp', m:8, type:'pi',     sub:'pi',       name:'8월 피',           badge:'',     bcls:'' },
+
+    { id:'09_1', img:'./assets/c09_1.webp', m:9, type:'animal', sub:'cup',      name:'9월 국화 술잔',    badge:'열/2피', bcls:'k-ssang' },
+    { id:'09_2', img:'./assets/c09_2.webp', m:9, type:'ribbon', sub:'cheongdan',name:'9월 청단',         badge:'청단', bcls:'k-cheong' },
+    { id:'09_3', img:'./assets/c09_3.webp', m:9, type:'pi',     sub:'pi',       name:'9월 피',           badge:'',     bcls:'' },
+    { id:'09_4', img:'./assets/c09_4.webp', m:9, type:'pi',     sub:'pi',       name:'9월 피',           badge:'',     bcls:'' },
+
+    { id:'10_1', img:'./assets/c10_1.webp', m:10, type:'animal', sub:'animal',  name:'10월 단풍 사슴',   badge:'열끗', bcls:'k-godori' },
+    { id:'10_2', img:'./assets/c10_2.webp', m:10, type:'ribbon', sub:'cheongdan',name:'10월 청단',       badge:'청단', bcls:'k-cheong' },
+    { id:'10_3', img:'./assets/c10_3.webp', m:10, type:'pi',     sub:'pi',      name:'10월 피',          badge:'',     bcls:'' },
+    { id:'10_4', img:'./assets/c10_4.webp', m:10, type:'pi',     sub:'pi',      name:'10월 피',          badge:'',     bcls:'' },
+
+    { id:'11_1', img:'./assets/c11_1.webp', m:11, type:'gwang',  sub:'gwang',   name:'11월 오동 광',     badge:'光',   bcls:'k-gwang' },
+    { id:'11_2', img:'./assets/c11_2.webp', m:11, type:'pi',     sub:'ssangpi', name:'11월 오동 쌍피',   badge:'2피',  bcls:'k-ssang' },
+    { id:'11_3', img:'./assets/c11_3.webp', m:11, type:'pi',     sub:'pi',      name:'11월 피',          badge:'',     bcls:'' },
+    { id:'11_4', img:'./assets/c11_4.webp', m:11, type:'pi',     sub:'pi',      name:'11월 피',          badge:'',     bcls:'' },
+
+    { id:'12_1', img:'./assets/c12_1.webp', m:12, type:'gwang',  sub:'bigwang', name:'12월 비광',        badge:'비光', bcls:'k-gwang' },
+    { id:'12_2', img:'./assets/c12_2.webp', m:12, type:'animal', sub:'animal',  name:'12월 제비',        badge:'열끗', bcls:'k-godori' },
+    { id:'12_3', img:'./assets/c12_3.webp', m:12, type:'ribbon', sub:'biribbon',name:'12월 비띠',        badge:'띠',   bcls:'k-cho' },
+    { id:'12_4', img:'./assets/c12_4.webp', m:12, type:'pi',     sub:'ssangpi', name:'12월 비 쌍피',     badge:'2피',  bcls:'k-ssang' },
+
+    // 황금 보너스 쌍피 2장! (누르면 즉시 내 2피로 먹고 1장 새로 뽑기)
+    { id:'b1', img:'./assets/bonus1.webp', m:0, type:'pi', sub:'ssangpi', bonus:true, name:'황금 보너스 쌍피', badge:'보너스2피', bcls:'k-bonus' },
+    { id:'b2', img:'./assets/bonus2.webp', m:0, type:'pi', sub:'ssangpi', bonus:true, name:'대박 보너스 쌍피', badge:'보너스2피', bcls:'k-bonus' }
+  ];
+
+  // =========================================================
+  // 2. 동네 고수 5단계 리그 (5 -> 7 -> 10 -> 13 -> 15 = 총 50명 도장 깨기!)
+  // =========================================================
+  const TIER_DEFS = [
+    {
+      title: '동네 아저씨', short: '아저씨', ico: '🧢', level: 0, baseRate: 1000, stepRate: 200,
+      names: [
+        ['슈퍼 김씨', '"아이고~ 가볍게 한 판 쳐봅시다!"'],
+        ['세탁소 박씨', '"다리미질만큼 화투도 깔끔하죠!"'],
+        ['철물점 최씨', '"오늘 패가 아주 묵직하네요~"'],
+        ['분식집 이씨', '"떡볶이 내기 한 판 어때요?"'],
+        ['동네 터줏대감 정씨', '"이 동네에선 내가 제일 잘 쳐!"']
+      ]
+    },
+    {
+      title: '마을 이장님', short: '이장님', ico: '🌾', level: 1, baseRate: 2000, stepRate: 300,
+      names: [
+        ['아랫마을 이장님', '"허허, 오늘은 내가 이길 차례요!"'],
+        ['윗마을 이장님', '"윗동네 매운맛 좀 보실라우?"'],
+        ['면사무소 반장님', '"규칙대로 깔끔하게 한 판 합시다!"'],
+        ['경로당 회장님', '"내 경력이 몇 년인 줄 아시오~"'],
+        ['논두렁 고수님', '"가을 추수처럼 싹 쓸어가겠소!"'],
+        ['부녀회장님', '"어머~ 오늘 광은 다 내 거네요!"'],
+        ['군수배 우승 이장님', '"이 근방 이장 중에선 내가 1등!"']
+      ]
+    },
+    {
+      title: '복덕방 사장님', short: '복덕방', ico: '🏢', level: 1, baseRate: 5000, stepRate: 500,
+      names: [
+        ['골목 복덕방', '"판돈 좀 시원하게 키워볼까요?"'],
+        ['역세권 중개사', '"목 좋은 패는 내가 다 잡았소!"'],
+        ['대박 부동산', '"오늘 대박 터질 자리네요~"'],
+        ['상가 큰손 사장님', '"고! 한 번 가줘야 제맛이지!"'],
+        ['빌딩주 박사장', '"돈은 많으니까 마음껏 치쇼!"'],
+        ['재개발 전문가', '"판세 읽는 눈이 남다르죠!"'],
+        ['경매 달인', '"마지막 한 장에 승부 거는 맛!"'],
+        ['땅부자 김회장', '"피박 조심하시는 게 좋을 거요~"'],
+        ['강남 큰손', '"이 정도 판돈은 껌값이죠!"'],
+        ['부동산 황제', '"복덕방 리그 끝판왕이오!"']
+      ]
+    },
+    {
+      title: '타짜 고모', short: '고모', ico: '💃', level: 2, baseRate: 10000, stepRate: 1000,
+      names: [
+        ['명절 타짜 큰고모', '"명절마다 다 쓸어갔던 실력이야~"'],
+        ['손빠른 작은고모', '"눈 깜짝할 사이에 끝내줄게!"'],
+        ['매의 눈 이모님', '"네 손에 뭘 들었는지 다 보여~"'],
+        ['백발백중 숙모님', '"낼 때마다 착착 달라붙네!"'],
+        ['3고 장인 고모', '"3고 아니면 스톱 안 해요!"'],
+        ['폭탄 제조기', '"폭탄 한 방이면 판이 뒤집히지!"'],
+        ['피박 마스터', '"피 한 장도 안 넘겨줄 거야!"'],
+        ['고도리 사냥꾼', '"새 3마리는 내 품으로~"'],
+        ['오광 수집가', '"광이란 광은 내가 다 모은다!"'],
+        ['전국구 여걸', '"팔도 고수들 다 내 손에 졌지!"'],
+        ['밤샘 화투 여왕', '"새벽까지 쳐도 안 지쳐요!"'],
+        ['전설의 붉은 손', '"화투패가 나를 부르네~"'],
+        ['무패의 타짜 큰고모', '"고모 리그 최강자를 넘어보시지!"']
+      ]
+    },
+    {
+      title: '전설의 화투왕', short: '화투왕', ico: '👑', level: 2, baseRate: 20000, stepRate: 2000,
+      names: [
+        ['지방 대회 챔피언', '"여기서부터는 진짜 승부입니다!"'],
+        ['도지사배 우승자', '"한 수 제대로 배워보시죠."'],
+        ['팔도 유랑 고수', '"전국을 돌며 져본 적이 없소."'],
+        ['백전노장 스승님', '"차분하게 끝까지 가봅시다."'],
+        ['신의 손', '"손끝에 기운이 모였군요."'],
+        ['독수리 눈빛', '"남은 패 20장 다 외웠습니다."'],
+        ['5고의 전설', '"5고 가야 진짜 사나이지!"'],
+        ['오광의 화신', '"오광의 빛을 보게 될 것이오."'],
+        ['번개 타격왕', '"번개처럼 싹쓸이하겠소!"'],
+        ['무결점 전략가', '"단 한 점의 빈틈도 없소."'],
+        ['천하제일 맞고왕', '"이 정도까지 오시다니 대단하오!"'],
+        ['불패의 황제', '"황제의 자리를 넘보시는가?"'],
+        ['화투의 신선', '"허허, 즐거운 한 판 되겠구나."'],
+        ['하늘이 내린 타짜', '"최종 관문 바로 앞이오!"'],
+        ['최종 보스 · 전설의 화투왕', '"나를 이기면 아빠가 진정한 화투왕!"']
+      ]
+    }
+  ];
+
+  // 50명 전체 플랫 배열 생성
+  const STAGES = [];
+  TIER_DEFS.forEach((tier, tIdx) => {
+    tier.names.forEach(([nm, qt], nIdx) => {
+      STAGES.push({
+        id: `${tIdx}_${nIdx}`,
+        tierIdx: tIdx,
+        tierTitle: tier.title,
+        numInTier: nIdx + 1,
+        tierTotal: tier.names.length,
+        name: nm,
+        ico: tier.ico,
+        level: tier.level,
+        rate: tier.baseRate + nIdx * tier.stepRate,
+        quote: qt
+      });
+    });
+  });
+
+  // 매 판 랜덤 대박 미션 목록
+  const MISSIONS = [
+    { id:'gwang3',  text:'🎯 미션: 광 3장 모으기',          mult:2, check:(cap,sc) => sc.gCnt >= 3 },
+    { id:'godori',  text:'🎯 미션: 고도리(새 3장) 완성',    mult:3, check:(cap,sc) => sc.godoriCnt === 3 },
+    { id:'dan1',    text:'🎯 미션: 홍단·청단·초단 중 완성', mult:2, check:(cap,sc) => sc.hong===3 || sc.cheong===3 || sc.cho===3 },
+    { id:'pi12',    text:'🎯 미션: 피 12장 이상 모으기',    mult:2, check:(cap,sc) => sc.pCnt >= 12 },
+    { id:'m18',     text:'🎯 미션: 1월 광 + 8월 광 먹기',   mult:3, check:(cap) => cap.some(c=>c.id==='01_1') && cap.some(c=>c.id==='08_1') },
+    { id:'bonus1',  text:'🎯 미션: 황금 보너스 쌍피 먹기',  mult:2, check:(cap) => cap.some(c=>c.bonus) }
+  ];
+
+  // =========================================================
+  // 3. 찰진 화투 타격음 & 한국어 음성 (오프라인 100%)
+  // =========================================================
+  let audioCtx = null, soundOn = true;
+  function ensureAudio() {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+  }
+  function playSlap(strong = false) {
+    if (!soundOn) return;
+    ensureAudio();
+    const t = audioCtx.currentTime;
+    const bufLen = Math.floor(audioCtx.sampleRate * 0.065);
+    const buf = audioCtx.createBuffer(1, bufLen, audioCtx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < bufLen; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufLen * 0.2));
+    const src = audioCtx.createBufferSource(); src.buffer = buf;
+    const flt = audioCtx.createBiquadFilter(); flt.type = 'bandpass'; flt.frequency.value = strong ? 1350 : 1850; flt.Q.value = 1.3;
+    const g = audioCtx.createGain(); g.gain.setValueAtTime(strong ? 0.7 : 0.45, t); g.gain.exponentialRampToValueAtTime(0.01, t + 0.065);
+    src.connect(flt); flt.connect(g); g.connect(audioCtx.destination); src.start(t);
+
+    const osc = audioCtx.createOscillator(), og = audioCtx.createGain();
+    osc.type = 'triangle'; osc.frequency.setValueAtTime(strong ? 175 : 230, t); osc.frequency.exponentialRampToValueAtTime(60, t + 0.06);
+    og.gain.setValueAtTime(strong ? 0.38 : 0.22, t); og.gain.exponentialRampToValueAtTime(0.005, t + 0.065);
+    osc.connect(og); og.connect(audioCtx.destination); osc.start(t); osc.stop(t + 0.07);
+  }
+  function playWinFanfare() {
+    if (!soundOn) return;
+    ensureAudio();
+    const t = audioCtx.currentTime;
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = 'triangle'; o.frequency.setValueAtTime(f, t + i * 0.09);
+      g.gain.setValueAtTime(0.16, t + i * 0.09); g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.09 + 0.45);
+      o.connect(g); g.connect(audioCtx.destination); o.start(t + i * 0.09); o.stop(t + i * 0.09 + 0.48);
+    });
+  }
+  function speakKo(text) {
+    if (!soundOn || !('speechSynthesis' in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'ko-KR'; u.rate = 1.15; u.pitch = 1.05;
+      window.speechSynthesis.speak(u);
+    } catch (_) {}
+  }
+
+  // =========================================================
+  // 4. 저장 데이터 (머니 · 승패 · 고수 단계 · 속도)
+  // =========================================================
+  let profile = { money: 500000, wins: 0, losses: 0, stageIdx: 0, fast: false, cleared: [] };
+  try {
+    const saved = JSON.parse(localStorage.getItem('dad_matgo_profile_v3') || 'null');
+    if (saved && typeof saved.money === 'number') profile = { ...profile, ...saved };
+  } catch (_) {}
+  if (profile.stageIdx < 0 || profile.stageIdx >= STAGES.length) profile.stageIdx = 0;
+  function saveProfile() {
+    try { localStorage.setItem('dad_matgo_profile_v3', JSON.stringify(profile)); } catch (_) {}
+  }
+
+  // 현재 플레이 모드: 'dojo'(50명 도장깨기, 7점) | 'free'(자유 맞고, 7점) | 'speed'(스피드 맞고, 5점·빠름)
+  let gameMode = 'dojo';
+  let freeDiff = 1; // 0:쉬움 1:보통 2:고수
+
+  function getCurrentStage() {
+    if (gameMode === 'dojo') return STAGES[profile.stageIdx];
+    const diffNames = ['연습 상대 (쉬움)', '연습 상대 (보통)', '연습 상대 (고수)'];
+    const diffQuotes = ['"천천히 연습해 보세요!"', '"재밌게 한 판 쳐봅시다!"', '"진심으로 붙어봅시다!"'];
+    if (gameMode === 'speed') {
+      return {
+        tierTitle: '스피드 5점 맞고', numInTier: 1, tierTotal: 1,
+        name: '번개 타짜', ico: '⚡', level: 1, rate: 3000, quote: '"5점부터 바로 고·스톱!"'
+      };
+    }
+    return {
+      tierTitle: '자유 맞고', numInTier: 1, tierTotal: 1,
+      name: diffNames[freeDiff], ico: '🎴', level: freeDiff, rate: 2000, quote: diffQuotes[freeDiff]
+    };
+  }
+  function getTargetScore() { return gameMode === 'speed' ? 5 : 7; }
+
+  function openHomeScreen() {
+    document.querySelectorAll('.modal-bg').forEach(m => m.classList.remove('open'));
+    document.getElementById('hs-money').textContent = `${Math.floor(profile.money / 10000).toLocaleString()}만냥`;
+    document.getElementById('hs-record').textContent = `${profile.wins}승 ${profile.losses}패`;
+    document.getElementById('hs-dojo').textContent = `${profile.cleared.length} / ${STAGES.length}명`;
+    const cur = STAGES[profile.stageIdx];
+    document.getElementById('mc-dojo-desc').textContent = `현재 도전: ${cur.ico} ${cur.tierTitle} [${cur.numInTier}/${cur.tierTotal}] ${cur.name}`;
+    document.getElementById('btn-home-sound').textContent = soundOn ? '🔊 소리 켜짐' : '🔇 무음';
+    document.getElementById('home-screen').classList.remove('hide');
+  }
+
+  function startMode(mode) {
+    gameMode = mode;
+    if (mode === 'speed') {
+      profile.fast = true;
+      document.getElementById('btn-speed').textContent = '⚡ 빠름';
+    }
+    document.getElementById('btn-stage').style.display = (mode === 'dojo') ? '' : 'none';
+    document.getElementById('home-screen').classList.add('hide');
+    startNewGame();
+  }
+
+  const sleep = (ms) => new Promise(r => setTimeout(r, profile.fast ? Math.round(ms * 0.56) : ms));
+
+  function shuffleCards(arr) {
+    const a = arr.map(c => ({ ...c }));
+    for (let i = a.length - 1; i > 0; i--) {
+      let r;
+      if (window.crypto && window.crypto.getRandomValues) {
+        const u32 = new Uint32Array(1); window.crypto.getRandomValues(u32); r = u32[0] % (i + 1);
+      } else { r = Math.floor(Math.random() * (i + 1)); }
+      [a[i], a[r]] = [a[r], a[i]];
+    }
+    return a;
+  }
+
+  // =========================================================
+  // 5. 날아가서 "착!" 붙는 애니메이션 + 충격파 + 흔들림
+  // =========================================================
+  function triggerShake() {
+    const app = document.getElementById('app');
+    app.classList.remove('shake-hit');
+    void app.offsetWidth;
+    app.classList.add('shake-hit');
+  }
+  function spawnSlapRing(x, y) {
+    const ring = document.createElement('div');
+    ring.className = 'slap-ring';
+    ring.style.left = x + 'px';
+    ring.style.top = y + 'px';
+    document.body.appendChild(ring);
+    setTimeout(() => ring.remove(), 360);
+  }
+  async function flyCard(card, fromEl, toEl, strong = true) {
+    if (!fromEl || !toEl) { playSlap(strong); return; }
+    const fr = fromEl.getBoundingClientRect();
+    const tr = toEl.getBoundingClientRect();
+    const fc = document.createElement('div');
+    fc.className = 'fly-card';
+    fc.style.width = fr.width + 'px';
+    fc.style.height = fr.height + 'px';
+    fc.style.left = fr.left + 'px';
+    fc.style.top = fr.top + 'px';
+    fc.innerHTML = `<img src="${card.img}" alt="" />`;
+    document.body.appendChild(fc);
+
+    const dx = (tr.left + tr.width / 2) - (fr.left + fr.width / 2);
+    const dy = (tr.top + tr.height / 2) - (fr.top + fr.height / 2);
+    const dur = profile.fast ? 150 : 230;
+    fc.style.transition = `transform ${dur}ms cubic-bezier(.16,.86,.32,1.08), opacity ${dur}ms`;
+    requestAnimationFrame(() => {
+      fc.style.transform = `translate(${dx}px, ${dy}px) scale(1.08) rotate(${(Math.random() - 0.5) * 14}deg)`;
+    });
+    await new Promise(r => setTimeout(r, dur));
+    playSlap(strong);
+    spawnSlapRing(tr.left + tr.width / 2, tr.top + tr.height / 2);
+    fc.remove();
+  }
+
+  // =========================================================
+  // 6. 정통 맞고 점수 계산기
+  // =========================================================
+  function evalScore(cap) {
+    const gwangs = cap.filter(c => c.type === 'gwang');
+    const animals = cap.filter(c => c.type === 'animal' && c.sub !== 'cup');
+    const cup = cap.find(c => c.sub === 'cup');
+    const ribbons = cap.filter(c => c.type === 'ribbon');
+    const pis = cap.filter(c => c.type === 'pi');
+
+    let gScore = 0, gLabel = '';
+    const hasBi = gwangs.some(c => c.sub === 'bigwang');
+    if (gwangs.length === 5) { gScore = 15; gLabel = '오광(15)'; }
+    else if (gwangs.length === 4) { gScore = 4; gLabel = '사광(4)'; }
+    else if (gwangs.length === 3) { gScore = hasBi ? 2 : 3; gLabel = hasBi ? '비삼광(2)' : '삼광(3)'; }
+
+    let rScore = ribbons.length >= 5 ? (ribbons.length - 4) : 0;
+    const hong = ribbons.filter(c => c.sub === 'hongdan').length;
+    const cheong = ribbons.filter(c => c.sub === 'cheongdan').length;
+    const cho = ribbons.filter(c => c.sub === 'chodan').length;
+    const rBonuses = [];
+    if (hong === 3) { rScore += 3; rBonuses.push('홍단+3'); }
+    if (cheong === 3) { rScore += 3; rBonuses.push('청단+3'); }
+    if (cho === 3) { rScore += 3; rBonuses.push('초단+3'); }
+
+    const godoriCnt = animals.filter(c => c.sub === 'godori').length;
+    const godoriBonus = godoriCnt === 3 ? 5 : 0;
+    const basePiCnt = pis.reduce((s, c) => s + (c.sub === 'ssangpi' ? 2 : 1), 0);
+
+    function calcAP(cupAsPi) {
+      const aCnt = animals.length + (cup && !cupAsPi ? 1 : 0);
+      const pCnt = basePiCnt + (cup && cupAsPi ? 2 : 0);
+      const aScore = (aCnt >= 5 ? (aCnt - 4) : 0) + godoriBonus;
+      const pScore = pCnt >= 10 ? (pCnt - 9) : 0;
+      return { aCnt, pCnt, aScore, pScore, sum: aScore + pScore };
+    }
+    const optA = calcAP(false), optP = calcAP(true);
+    const best = optP.sum >= optA.sum ? optP : optA;
+
+    return {
+      total: gScore + rScore + best.aScore + best.pScore,
+      gCnt: gwangs.length, gScore, gLabel, gwangs,
+      aCnt: best.aCnt, aScore: best.aScore, godoriCnt, animals: cup ? [...animals, cup] : animals,
+      rCnt: ribbons.length, rScore, hong, cheong, cho, rBonuses, ribbons,
+      pCnt: best.pCnt, pScore: best.pScore, pis
+    };
+  }
+
+  // =========================================================
+  // 7. 게임 상태 & 오터치 방지 (selectedIdx)
+  // =========================================================
+  let G = null, busy = false, fxTimer = null;
+  let selectedIdx = -1; // 오터치 방지: 1번 터치로 선택, 2번 터치로 착! 내기
+
+  function showFx(msg, voiceText, shake = false) {
+    const el = document.getElementById('fx-banner');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(fxTimer);
+    fxTimer = setTimeout(() => el.classList.remove('show'), 1450);
+    if (shake) triggerShake();
+    if (voiceText) speakKo(voiceText);
+  }
+
+  function startNewGame() {
+    document.querySelectorAll('.modal-bg').forEach(m => m.classList.remove('open'));
+    if (profile.money < 10000) {
+      profile.money = 500000;
+      showFx('🎁 아빠 머니 50만냥 무료 충전!');
+      saveProfile();
+    }
+
+    let deck, myHand, oppHand, board;
+    for (let tries = 0; tries < 25; tries++) {
+      deck = shuffleCards(DECK_DEF);
+      myHand = deck.splice(0, 10);
+      oppHand = deck.splice(0, 10);
+      board = deck.splice(0, 8);
+      // 바닥에 같은 월 4장이나 보너스패 2장 다 깔리지 않게 재분배
+      const counts = {};
+      board.forEach(c => { if (c.m > 0) counts[c.m] = (counts[c.m] || 0) + 1; });
+      if (!Object.values(counts).some(v => v >= 4) && !board.some(c => c.bonus)) break;
+    }
+
+    myHand.sort((a, b) => a.m - b.m || a.id.localeCompare(b.id));
+    oppHand.sort((a, b) => a.m - b.m || a.id.localeCompare(b.id));
+
+    const mission = MISSIONS[Math.floor(Math.random() * MISSIONS.length)];
+
+    G = {
+      deck, board,
+      pukMonths: new Set(),
+      turn: 'me',
+      mission,
+      missionWinner: null,
+      me:  { hand: myHand,  cap: [], go: 0, lastGoScore: 0, shake: 0, shookMonths: new Set(), bonusTurns: 0 },
+      opp: { hand: oppHand, cap: [], go: 0, lastGoScore: 0, shake: 0, shookMonths: new Set(), bonusTurns: 0 }
+    };
+    busy = false;
+    selectedIdx = -1;
+    renderAll();
+
+    // 총통(같은 월 4장) 체크
+    const myCounts = {};
+    G.me.hand.forEach(c => { if (c.m > 0) myCounts[c.m] = (myCounts[c.m] || 0) + 1; });
+    const chong = Object.keys(myCounts).find(m => myCounts[m] === 4);
+    if (chong) {
+      showFx(`👑 ${chong}월 총통! 대박 승리!`, '총통!', true);
+      setTimeout(() => finishRound('me', true), 1100);
+    }
+  }
+
+  function stealPi(winnerKey, count = 1) {
+    const loserCap = G[winnerKey === 'me' ? 'opp' : 'me'].cap;
+    const winnerCap = G[winnerKey].cap;
+    let stolen = 0;
+    for (let k = 0; k < count; k++) {
+      let idx = loserCap.findIndex(c => c.type === 'pi' && c.sub !== 'ssangpi');
+      if (idx === -1) idx = loserCap.findIndex(c => c.type === 'pi');
+      if (idx !== -1) { winnerCap.push(loserCap.splice(idx, 1)[0]); stolen++; }
+    }
+    return stolen;
+  }
+
+  function askPickCard(options) {
+    return new Promise((resolve) => {
+      const modal = document.getElementById('modal-pick');
+      const row = document.getElementById('pick-row');
+      row.innerHTML = '';
+      options.forEach(c => {
+        const el = createCardEl(c);
+        el.addEventListener('click', () => { modal.classList.remove('open'); resolve(c); });
+        row.appendChild(el);
+      });
+      modal.classList.add('open');
+    });
+  }
+
+  function askShake(month) {
+    return new Promise((resolve) => {
+      const modal = document.getElementById('modal-shake');
+      document.getElementById('shake-desc').textContent = `${month}월 패 3장을 들고 계세요!\n흔들고 치면 이길 때 점수가 2배가 됩니다!`;
+      modal.classList.add('open');
+      const yes = document.getElementById('btn-shake-yes'), no = document.getElementById('btn-shake-no');
+      const done = (v) => { modal.classList.remove('open'); yes.onclick = null; no.onclick = null; resolve(v); };
+      yes.onclick = () => done(true); no.onclick = () => done(false);
+    });
+  }
+
+  function askGoStop(score, goCnt) {
+    return new Promise((resolve) => {
+      const modal = document.getElementById('modal-gostop');
+      document.getElementById('gs-title').textContent = `🎉 아빠 ${score}점 달성!`;
+      document.getElementById('gs-desc').textContent = goCnt === 0
+        ? `지금 스톱하시면 ${score}점으로 승리합니다!\n'고!'를 외치면 보너스 점수와 배수를 노릴 수 있어요.`
+        : `현재 ${goCnt}고 중 (${score}점)! 계속 '고!' 하시겠어요?`;
+      modal.classList.add('open');
+      const bGo = document.getElementById('btn-go'), bStop = document.getElementById('btn-stop');
+      const done = (v) => { modal.classList.remove('open'); bGo.onclick = null; bStop.onclick = null; resolve(v); };
+      bGo.onclick = () => done('go'); bStop.onclick = () => done('stop');
+    });
+  }
+
+  function cardPriority(c) {
+    if (c.bonus) return 60;
+    if (c.type === 'gwang') return 50;
+    if (c.sub === 'godori') return 42;
+    if (c.sub === 'cup') return 38;
+    if (c.sub === 'ssangpi') return 35;
+    if (c.type === 'ribbon') return 22;
+    if (c.type === 'animal') return 20;
+    return 10;
+  }
+
+  async function showFlipCard(card, label) {
+    const wrap = document.getElementById('flip-preview');
+    const holder = document.getElementById('fp-card');
+    holder.innerHTML = `<img src="${card.img}" alt="${card.name}" />`
+      + (card.m ? `<span class="m-tag">${card.m}월</span>` : '')
+      + (card.badge ? `<span class="k-tag ${card.bcls}">${card.badge}</span>` : '');
+    document.getElementById('fp-lbl').textContent = label;
+    wrap.classList.add('show');
+    playSlap(false);
+    await sleep(500);
+    wrap.classList.remove('show');
+    await sleep(110);
+  }
+
+  // 미션 달성 체크
+  function checkMission(who) {
+    if (G.missionWinner) return;
+    const sc = evalScore(G[who].cap);
+    if (G.mission.check(G[who].cap, sc)) {
+      G.missionWinner = who;
+      showFx(`🎊 ${who === 'me' ? '아빠' : '상대'} 미션 성공! ×${G.mission.mult}배!`, '미션 성공!', true);
+    }
+  }
+
+  // =========================================================
+  // 8. 한 턴 실행 (보너스 쌍피 · 날아가기 착! · 족보 정산)
+  // =========================================================
+  async function playTurn(who, cardIndex, sourceEl = null) {
+    if (busy || !G) return;
+    busy = true;
+    selectedIdx = -1;
+    const P = G[who];
+    const isMe = (who === 'me');
+    const stage = getCurrentStage();
+
+    // ✨ 황금 보너스 쌍피 사용 시: 즉시 내 2피로 먹고 더미에서 1장 보충 -> 내 턴 그대로 계속!
+    if (cardIndex >= 0 && P.hand[cardIndex] && P.hand[cardIndex].bonus) {
+      const bCard = P.hand.splice(cardIndex, 1)[0];
+      const capDest = document.getElementById(isMe ? 'my-caps' : 'opp-caps');
+      await flyCard(bCard, sourceEl || document.getElementById(isMe ? 'my-hand' : 'opp-box'), capDest, true);
+      P.cap.push(bCard);
+      stealPi(who, 1);
+      if (G.deck.length > 0) {
+        P.hand.push(G.deck.shift());
+        P.hand.sort((a, b) => a.m - b.m || a.id.localeCompare(b.id));
+      }
+      checkMission(who);
+      showFx(`✨ ${bCard.name}! +2피 & 피 뺏기!`, '보너스!', true);
+      renderAll();
+      await sleep(650);
+      busy = false;
+      if (!isMe) runAiTurn();
+      else renderAll();
+      return;
+    }
+
+    let playedCard = null;
+    let handMatches = [];
+    let chosenBoardCard = null;
+
+    if (cardIndex >= 0) {
+      const target = P.hand[cardIndex];
+      const sameInHand = P.hand.filter(c => c.m === target.m);
+      const sameOnBoard = G.board.filter(c => c.m === target.m);
+
+      // 폭탄 (손 3장 + 바닥 1장)
+      if (sameInHand.length === 3 && sameOnBoard.length === 1) {
+        P.shake++;
+        P.shookMonths.add(target.m);
+        P.bonusTurns += 2;
+        const bombCards = [];
+        for (let i = P.hand.length - 1; i >= 0; i--) {
+          if (P.hand[i].m === target.m) bombCards.push(P.hand.splice(i, 1)[0]);
+        }
+        const bIdx = G.board.findIndex(c => c.m === target.m);
+        const bCard = G.board.splice(bIdx, 1)[0];
+        const targetBoardEl = document.querySelector(`.board-grid [data-month="${target.m}"]`) || document.getElementById('board-grid');
+        await flyCard(target, sourceEl || document.getElementById(isMe ? 'my-hand' : 'opp-box'), targetBoardEl, true);
+        P.cap.push(...bombCards, bCard);
+        G.pukMonths.delete(target.m);
+        stealPi(who, 1);
+        showFx(`💣 ${target.m}월 폭탄! ×2배 + 피 뺏기!`, '폭탄!', true);
+        renderAll();
+        await sleep(650);
+      } else {
+        // 흔들기 (손 3장 + 바닥 0장)
+        if (sameInHand.length === 3 && sameOnBoard.length === 0 && !P.shookMonths.has(target.m)) {
+          if (isMe) {
+            const ok = await askShake(target.m);
+            if (ok) {
+              P.shake++; P.shookMonths.add(target.m);
+              showFx(`🔥 ${target.m}월 흔들기! ×2배!`, '흔들기!', true);
+              await sleep(550);
+            }
+          } else if (stage.level >= 1) {
+            P.shake++; P.shookMonths.add(target.m);
+            showFx(`${stage.ico} ${stage.name} 흔들기!`, '흔들기!');
+            await sleep(550);
+          }
+        }
+
+        // 손패 1장 날아가서 착! 내기
+        playedCard = P.hand.splice(cardIndex, 1)[0];
+        handMatches = G.board.filter(c => c.m === playedCard.m);
+        const targetEl = document.querySelector(`.board-grid [data-month="${playedCard.m}"]`) || document.getElementById('board-grid');
+        await flyCard(playedCard, sourceEl || document.getElementById(isMe ? 'my-hand' : 'opp-box'), targetEl, true);
+
+        if (handMatches.length === 2) {
+          chosenBoardCard = isMe
+            ? await askPickCard(handMatches)
+            : [...handMatches].sort((a, b) => cardPriority(b) - cardPriority(a))[0];
+        } else if (handMatches.length === 1) {
+          chosenBoardCard = handMatches[0];
+        }
+        renderAll();
+        await sleep(160);
+      }
+    } else {
+      P.bonusTurns = Math.max(0, P.bonusTurns - 1);
+      showFx('💣 폭탄 보너스! 더미만 뒤집어요');
+      await sleep(300);
+    }
+
+    // 2단계: 중앙 더미 뒤집기 (보너스 쌍피 나오면 즉시 먹고 한 장 더 뒤집기!)
+    let flipped = null;
+    while (G.deck.length > 0) {
+      const next = G.deck.shift();
+      if (next.bonus) {
+        await showFlipCard(next, `✨ ${next.name} 당첨! (+2피 & 1장 더)`);
+        P.cap.push(next);
+        stealPi(who, 1);
+        checkMission(who);
+        renderAll();
+        continue;
+      }
+      flipped = next;
+      await showFlipCard(flipped, `${isMe ? '아빠' : stage.name} 뒤집은 패: ${flipped.name}`);
+      break;
+    }
+
+    // 3단계: 정통 맞고 정산
+    let stoleCount = 0;
+    let specialMsg = '', specialVoice = '', doShake = false;
+
+    if (playedCard) {
+      const m = playedCard.m;
+      const sameFlip = flipped && flipped.m === m;
+
+      if (handMatches.length === 0) {
+        if (sameFlip) {
+          P.cap.push(playedCard, flipped);
+          stoleCount += 1; specialMsg = '⚡ 쪽! 피 1장 뺏기!'; specialVoice = '쪽!'; doShake = true;
+          flipped = null;
+        } else { G.board.push(playedCard); }
+      } else if (handMatches.length === 1) {
+        if (sameFlip) {
+          G.board.push(playedCard, flipped); G.pukMonths.add(m);
+          specialMsg = `😱 ${m}월 뻑!`; specialVoice = '뻑!'; doShake = true;
+          flipped = null;
+        } else {
+          G.board = G.board.filter(c => c.id !== chosenBoardCard.id);
+          P.cap.push(playedCard, chosenBoardCard);
+        }
+      } else if (handMatches.length === 2) {
+        if (sameFlip) {
+          G.board = G.board.filter(c => c.m !== m);
+          P.cap.push(playedCard, flipped, ...handMatches);
+          stoleCount += 1; specialMsg = '🔥 따닥! 4장 싹쓸이!'; specialVoice = '따닥!'; doShake = true;
+          flipped = null;
+        } else {
+          G.board = G.board.filter(c => c.id !== chosenBoardCard.id);
+          P.cap.push(playedCard, chosenBoardCard);
+        }
+      } else if (handMatches.length >= 3) {
+        G.board = G.board.filter(c => c.m !== m);
+        P.cap.push(playedCard, ...handMatches); G.pukMonths.delete(m);
+        stoleCount += 1; specialMsg = '💥 뻑 먹기! 4장 싹쓸이!'; specialVoice = '아싸!'; doShake = true;
+      }
+    }
+
+    if (flipped) {
+      const fMatches = G.board.filter(c => c.m === flipped.m);
+      if (fMatches.length === 0) {
+        G.board.push(flipped);
+      } else if (fMatches.length === 1) {
+        G.board = G.board.filter(c => c.id !== fMatches[0].id);
+        P.cap.push(flipped, fMatches[0]);
+      } else if (fMatches.length === 2) {
+        const pick = isMe ? await askPickCard(fMatches) : [...fMatches].sort((a, b) => cardPriority(b) - cardPriority(a))[0];
+        G.board = G.board.filter(c => c.id !== pick.id);
+        P.cap.push(flipped, pick);
+      } else if (fMatches.length >= 3) {
+        G.board = G.board.filter(c => c.m !== flipped.m);
+        P.cap.push(flipped, ...fMatches); G.pukMonths.delete(flipped.m);
+        stoleCount += 1; specialMsg = specialMsg || '💥 뻑 먹기! 피 뺏기!'; doShake = true;
+      }
+    }
+
+    if (G.board.length === 0 && G.deck.length > 0) {
+      stoleCount += 1; specialMsg = '🧹 판쓸이! 피 1장 뺏기!'; specialVoice = '판쓸이!'; doShake = true;
+    }
+
+    if (stoleCount > 0) stealPi(who, stoleCount);
+    if (specialMsg) { showFx(specialMsg, specialVoice, doShake); await sleep(650); }
+
+    checkMission(who);
+    renderAll();
+
+    const sc = evalScore(P.cap);
+    if (sc.godoriCnt === 3 && !P._godoriDone) {
+      P._godoriDone = true;
+      showFx('🐦 고도리 완성! +5점!', '고도리!', true);
+      await sleep(750);
+    }
+
+    // 4단계: 고 / 스톱 (정통 7점 / 스피드 5점)
+    const targetSc = getTargetScore();
+    const canStop = sc.total >= targetSc && sc.total > P.lastGoScore;
+    if (canStop) {
+      const isLast = (G.me.hand.length === 0 && G.opp.hand.length === 0) || G.deck.length === 0;
+      if (isLast) { await finishRound(who, false); return; }
+      if (isMe) {
+        const choice = await askGoStop(sc.total, P.go);
+        if (choice === 'stop') { speakKo('스톱!'); await finishRound('me', false); return; }
+        else { P.go++; P.lastGoScore = sc.total; showFx(`🔥 아빠 ${P.go}고!`, `${P.go}고!`, true); await sleep(700); }
+      } else {
+        const meSc = evalScore(G.me.cap);
+        const aiGo = (P.go < 2 && meSc.total < 5 && G.opp.hand.length >= 3 && Math.random() < (stage.level === 2 ? 0.55 : 0.3));
+        if (aiGo) { P.go++; P.lastGoScore = sc.total; showFx(`${stage.ico} ${stage.name} ${P.go}고!`, `${P.go}고!`); await sleep(700); }
+        else { speakKo('상대 스톱!'); await finishRound('opp', false); return; }
+      }
+    }
+
+    if (G.me.hand.length === 0 && G.opp.hand.length === 0 && G.me.bonusTurns === 0 && G.opp.bonusTurns === 0) {
+      await finishRound('draw', false); return;
+    }
+
+    G.turn = isMe ? 'opp' : 'me';
+    renderAll();
+    if (G.turn === 'opp') {
+      await sleep(480);
+      busy = false;
+      runAiTurn();
+    } else {
+      busy = false;
+      renderAll();
+    }
+  }
+
+  function runAiTurn() {
+    if (!G || G.turn !== 'opp') return;
+    const hand = G.opp.hand;
+    if (hand.length === 0) {
+      if (G.opp.bonusTurns > 0) { playTurn('opp', -1); return; }
+      finishRound('draw', false); return;
+    }
+    const bIdx = hand.findIndex(c => c.bonus);
+    if (bIdx !== -1) { playTurn('opp', bIdx); return; }
+
+    const lv = getCurrentStage().level;
+    let bestIdx = 0, bestVal = -999;
+    hand.forEach((c, idx) => {
+      const bMatches = G.board.filter(b => b.m === c.m);
+      let v = bMatches.length > 0
+        ? 100 + cardPriority(c) + Math.max(...bMatches.map(cardPriority)) + (bMatches.length === 3 ? 120 : 0)
+        : 50 - cardPriority(c);
+      if (lv === 0) v += Math.random() * 90;
+      else if (lv === 1) v += Math.random() * 28;
+      if (v > bestVal) { bestVal = v; bestIdx = idx; }
+    });
+    playTurn('opp', bestIdx);
+  }
+
+  // =========================================================
+  // 9. 판 종료 & 미션·박 배수 정산
+  // =========================================================
+  async function finishRound(winner, isChongtong) {
+    busy = true;
+    const modal = document.getElementById('modal-result');
+    const titleEl = document.getElementById('res-title');
+    const totalEl = document.getElementById('res-total');
+    const detailEl = document.getElementById('res-detail');
+    const stage = getCurrentStage();
+
+    if (winner === 'draw') {
+      titleEl.textContent = '🤝 나가리 (무승부)';
+      totalEl.textContent = '점수 변동 없음';
+      totalEl.style.color = '#ffe082';
+      detailEl.textContent = `양쪽 모두 ${getTargetScore()}점을 내지 못해 무승부로 끝났어요.\n바로 다음 판을 시작해 보세요!`;
+      const resBtns = document.getElementById('res-btns');
+      resBtns.innerHTML = '';
+      const rb = document.createElement('button');
+      rb.className = 'm-btn m-btn-gold'; rb.textContent = '🎴 다음 판 치기';
+      rb.onclick = () => startNewGame();
+      resBtns.appendChild(rb);
+      modal.classList.add('open');
+      return;
+    }
+
+    const W = G[winner], L = G[winner === 'me' ? 'opp' : 'me'];
+    const wSc = evalScore(W.cap), lSc = evalScore(L.cap);
+
+    let baseScore = isChongtong ? 10 : wSc.total;
+    const lines = [];
+    if (isChongtong) lines.push('👑 총통 즉시 승리: 10점');
+    else {
+      if (wSc.gScore) lines.push(`✨ ${wSc.gLabel}`);
+      if (wSc.aScore) lines.push(`🐦 열끗 ${wSc.aCnt}장 (${wSc.aScore}점${wSc.godoriCnt === 3 ? ' · 고도리!' : ''})`);
+      if (wSc.rScore) lines.push(`🎀 띠 ${wSc.rCnt}장 (${wSc.rScore}점${wSc.rBonuses.length ? ' · ' + wSc.rBonuses.join(', ') : ''})`);
+      if (wSc.pScore) lines.push(`🍃 피 ${wSc.pCnt}장 (${wSc.pScore}점)`);
+    }
+
+    let mult = 1;
+    if (W.go === 1) { baseScore += 1; lines.push('🔥 1고 (+1점)'); }
+    else if (W.go === 2) { baseScore += 2; lines.push('🔥 2고 (+2점)'); }
+    else if (W.go >= 3) { const m = Math.pow(2, W.go - 2); mult *= m; lines.push(`🔥 ${W.go}고 (×${m}배!)`); }
+
+    if (G.missionWinner === winner) {
+      mult *= G.mission.mult;
+      lines.push(`🎊 미션 성공 보너스 (×${G.mission.mult}배!)`);
+    }
+    if (!isChongtong) {
+      if (wSc.pScore > 0 && lSc.pCnt > 0 && lSc.pCnt <= 7) { mult *= 2; lines.push('💥 피박 (×2배)'); }
+      if (wSc.gScore > 0 && lSc.gCnt === 0) { mult *= 2; lines.push('💥 광박 (×2배)'); }
+      if (wSc.aCnt >= 7) { mult *= 2; lines.push('💥 멍따 (×2배)'); }
+      if (L.go > 0) { mult *= 2; lines.push('💥 고박 역전! (×2배)'); }
+      if (W.shake > 0) { const sm = Math.pow(2, W.shake); mult *= sm; lines.push(`💥 흔들기/폭탄 (×${sm}배)`); }
+    }
+
+    const finalScore = baseScore * mult;
+    const prize = finalScore * stage.rate;
+
+    if (winner === 'me') {
+      profile.money += prize; profile.wins++;
+      if (gameMode === 'dojo' && !profile.cleared.includes(profile.stageIdx)) profile.cleared.push(profile.stageIdx);
+      playWinFanfare();
+      titleEl.textContent = `🏆 아빠 승리! (${finalScore}점)`;
+      totalEl.textContent = `+${prize.toLocaleString()}냥 획득!`;
+      totalEl.style.color = '#7dffaa';
+    } else {
+      profile.money = Math.max(0, profile.money - prize); profile.losses++;
+      titleEl.textContent = `${stage.ico} ${stage.name} 승리 (${finalScore}점)`;
+      totalEl.textContent = `-${prize.toLocaleString()}냥`;
+      totalEl.style.color = '#ff948a';
+    }
+    saveProfile();
+    renderAll();
+
+    detailEl.innerHTML = lines.join('<br>') + `<br><strong style="color:#ffe285;">최종: ${baseScore}점 × ${mult}배 = ${finalScore}점 (점당 ${stage.rate.toLocaleString()}냥)</strong>`;
+    const resBtns = document.getElementById('res-btns');
+    resBtns.innerHTML = '';
+    if (gameMode === 'dojo' && winner === 'me' && profile.stageIdx < STAGES.length - 1) {
+      const nextSt = STAGES[profile.stageIdx + 1];
+      const nextBtn = document.createElement('button');
+      nextBtn.className = 'm-btn m-btn-red';
+      nextBtn.textContent = `🔥 다음 고수 (${nextSt.ico} ${nextSt.name})`;
+      nextBtn.onclick = () => { profile.stageIdx++; saveProfile(); startNewGame(); };
+      resBtns.appendChild(nextBtn);
+    }
+    const replayBtn = document.createElement('button');
+    replayBtn.className = 'm-btn m-btn-gold';
+    replayBtn.textContent = '🎴 한 판 더 치기';
+    replayBtn.onclick = () => startNewGame();
+    resBtns.appendChild(replayBtn);
+    const homeBtn = document.createElement('button');
+    homeBtn.className = 'm-btn m-btn-dark';
+    homeBtn.style.flex = '0.6';
+    homeBtn.textContent = '🏠 홈';
+    homeBtn.onclick = () => openHomeScreen();
+    resBtns.appendChild(homeBtn);
+    modal.classList.add('open');
+  }
+
+  // =========================================================
+  // 10. 화면 렌더링 (먹은 패 실제 그림 펼치기 + 오터치 방지!)
+  // =========================================================
+  function createCardEl(c) {
+    const el = document.createElement('div');
+    el.className = 'hwatu';
+    el.dataset.month = c.m;
+    el.innerHTML = `<img src="${c.img}" alt="${c.name}" loading="eager" />`
+      + (c.m ? `<span class="m-tag">${c.m}월</span>` : '')
+      + (c.badge ? `<span class="k-tag ${c.bcls}">${c.badge}</span>` : '');
+    return el;
+  }
+
+  function renderCapTray(el, sc) {
+    const groups = [
+      { lbl: '광',  cnt: sc.gCnt, cards: sc.gwangs,  hot: sc.gScore > 0 },
+      { lbl: sc.godoriCnt >= 2 ? `🐦${sc.godoriCnt}` : '열', cnt: sc.aCnt, cards: sc.animals, hot: sc.aScore > 0 || sc.godoriCnt >= 2 },
+      { lbl: '띠',  cnt: sc.rCnt, cards: sc.ribbons, hot: sc.rScore > 0 },
+      { lbl: '피',  cnt: sc.pCnt, cards: sc.pis,     hot: sc.pScore > 0 }
+    ];
+    el.innerHTML = groups.map(g => {
+      const imgs = g.cards.slice(-8).map(c => `<div class="cap-mini"><img src="${c.img}" alt="" /></div>`).join('');
+      return `
+        <div class="cap-group${g.hot ? ' hot' : ''}">
+          <div class="cap-g-head"><span>${g.lbl}</span><span>${g.cnt}</span></div>
+          <div class="cap-cards-strip">${imgs}</div>
+        </div>`;
+    }).join('');
+  }
+
+  function renderAll() {
+    if (!G) return;
+    const stage = getCurrentStage();
+    const mySc = evalScore(G.me.cap);
+    const oppSc = evalScore(G.opp.cap);
+
+    // 미션 바
+    const mBar = document.getElementById('mission-bar');
+    mBar.classList.toggle('done', G.missionWinner === 'me');
+    document.getElementById('mission-text').textContent = G.missionWinner === 'me'
+      ? `✅ 미션 달성! (${G.mission.text.replace('🎯 미션: ', '')})`
+      : G.mission.text;
+    document.getElementById('mission-mult').textContent = `×${G.mission.mult}배`;
+
+    // 상대 표시 (도장 깨기일 때 티어 진행도 표시!)
+    document.getElementById('opp-ico').textContent = stage.ico;
+    const progTag = gameMode === 'dojo' ? `[${stage.numInTier}/${stage.tierTotal}] ` : '';
+    document.getElementById('opp-name').textContent = G.turn === 'opp' ? `${progTag}${stage.name} (고민 중...)` : `${progTag}${stage.name}`;
+    document.getElementById('opp-sub').textContent = `${stage.tierTitle} · 점당 ${stage.rate.toLocaleString()}냥${G.opp.go ? ` · ${G.opp.go}고` : ''}`;
+    document.getElementById('opp-quote').textContent = stage.quote;
+    document.getElementById('opp-score').textContent = `${oppSc.total}점`;
+    document.getElementById('opp-backs').innerHTML = G.opp.hand.map(() => '<div class="mini-back"></div>').join('');
+    renderCapTray(document.getElementById('opp-caps'), oppSc);
+
+    // 아빠 표시
+    document.getElementById('my-box').classList.toggle('my-turn', G.turn === 'me' && !busy);
+    document.getElementById('my-name').textContent = G.turn === 'me' ? '아빠 (내 차례!)' : '아빠';
+    document.getElementById('my-sub').textContent = `보유 ${profile.money.toLocaleString()}냥 · ${profile.wins}승 ${profile.losses}패${G.me.go ? ` · ${G.me.go}고` : ''}`;
+    document.getElementById('my-score').textContent = `${mySc.total}점`;
+    renderCapTray(document.getElementById('my-caps'), mySc);
+
+    // 중앙 바닥패
+    const boardEl = document.getElementById('board-grid');
+    boardEl.innerHTML = '';
+    const byMonth = {};
+    G.board.forEach(c => { if (!byMonth[c.m]) byMonth[c.m] = []; byMonth[c.m].push(c); });
+    const monthGroups = Object.keys(byMonth).map(m => byMonth[m]);
+    const myMonths = new Set(G.me.hand.map(c => c.m));
+    const selMonth = (selectedIdx >= 0 && G.me.hand[selectedIdx]) ? G.me.hand[selectedIdx].m : -1;
+
+    const deckSlot = document.createElement('div');
+    deckSlot.className = 'deck-slot';
+    deckSlot.innerHTML = `<div class="deck-pill"><div class="deck-cnt">${G.deck.length}</div><div class="deck-lbl">남은 패</div></div>`;
+
+    const slots = monthGroups.map(grp => ({ kind: 'group', grp }));
+    slots.splice(Math.min(3, slots.length), 0, { kind: 'deck' });
+
+    slots.forEach(slot => {
+      if (slot.kind === 'deck') { boardEl.appendChild(deckSlot); return; }
+      const grp = slot.grp;
+      const topCard = [...grp].sort((a, b) => cardPriority(b) - cardPriority(a))[0];
+      const el = createCardEl(topCard);
+      if (grp.length > 1) { el.classList.add('stack-extra'); el.dataset.stack = `${grp.length}장`; }
+      if (G.pukMonths.has(topCard.m)) el.classList.add('puk-mark');
+      if (selMonth > 0 && topCard.m === selMonth) el.classList.add('board-target');
+      else if (G.turn === 'me' && !busy && myMonths.has(topCard.m)) el.classList.add('can-match');
+      boardEl.appendChild(el);
+    });
+
+    // 아빠 손패 (오터치 방지: 1번 터치 -> 선택 & 먹을 바닥패 초록 반짝 / 2번 터치 -> 착! 내기)
+    const handEl = document.getElementById('my-hand');
+    handEl.innerHTML = '';
+    const boardMonths = new Set(G.board.map(c => c.m));
+
+    G.me.hand.forEach((c, idx) => {
+      const el = createCardEl(c);
+      if ((boardMonths.has(c.m) || c.bonus) && G.turn === 'me' && !busy) el.classList.add('can-match');
+      if (idx === selectedIdx && G.turn === 'me' && !busy) el.classList.add('selected');
+      if (G.turn !== 'me' || busy) el.classList.add('dim');
+      el.addEventListener('click', () => {
+        if (G.turn !== 'me' || busy) return;
+        if (selectedIdx === idx) {
+          playTurn('me', idx, el);
+        } else {
+          selectedIdx = idx;
+          playSlap(false);
+          renderAll();
+        }
+      });
+      handEl.appendChild(el);
+    });
+
+    if (G.me.bonusTurns > 0 && G.turn === 'me' && !busy) {
+      const passBtn = document.createElement('button');
+      passBtn.className = 'm-btn m-btn-gold';
+      passBtn.style.cssText = 'grid-column: span 5; padding: 8px; font-size: 13.5px; margin-top: 2px;';
+      passBtn.textContent = `💣 폭탄 보너스 (${G.me.bonusTurns}회) — 패 안 내고 더미만 뒤집기`;
+      passBtn.addEventListener('click', () => playTurn('me', -1));
+      handEl.appendChild(passBtn);
+    }
+  }
+
+  // 동네 고수 5단계 리그(5 -> 7 -> 10 -> 13 -> 15 = 총 50명) 도장 깨기 모달
+  let viewTierIdx = STAGES[profile.stageIdx].tierIdx;
+  function renderStageList() {
+    document.getElementById('stage-modal-title').textContent = `🏆 도장 깨기 (${profile.cleared.length} / ${STAGES.length}명 격파)`;
+    const curTier = TIER_DEFS[viewTierIdx];
+    const tierCleared = STAGES.filter(s => s.tierIdx === viewTierIdx && profile.cleared.includes(STAGES.indexOf(s))).length;
+    document.getElementById('stage-modal-desc').textContent = `${curTier.ico} ${curTier.title} 리그 (${tierCleared} / ${curTier.names.length}명 격파)`;
+
+    const tabsEl = document.getElementById('tier-tabs');
+    tabsEl.innerHTML = '';
+    TIER_DEFS.forEach((t, ti) => {
+      const tDone = STAGES.filter((s, idx) => s.tierIdx === ti && profile.cleared.includes(idx)).length;
+      const tb = document.createElement('button');
+      tb.className = 'tier-tab' + (ti === viewTierIdx ? ' active' : '');
+      tb.innerHTML = `<span>${t.ico}</span><span>${t.short}</span><span class="t-cnt">${tDone}/${t.names.length}</span>`;
+      tb.addEventListener('click', () => { viewTierIdx = ti; renderStageList(); });
+      tabsEl.appendChild(tb);
+    });
+
+    const list = document.getElementById('stage-list');
+    list.innerHTML = '';
+    STAGES.forEach((st, idx) => {
+      if (st.tierIdx !== viewTierIdx) return;
+      const done = profile.cleared.includes(idx);
+      const item = document.createElement('button');
+      item.className = 'stage-item' + (idx === profile.stageIdx ? ' active' : '') + (done ? ' cleared' : '');
+      item.innerHTML = `
+        <div class="st-l">
+          <span class="st-ico">${st.ico}</span>
+          <div>
+            <div class="st-name">${st.numInTier}/${st.tierTotal} · ${st.name}</div>
+            <div class="st-sub">점당 ${st.rate.toLocaleString()}냥</div>
+          </div>
+        </div>
+        <span class="st-badge">${done ? '🏆 격파!' : (idx === profile.stageIdx ? '대결 중' : '도전')}</span>`;
+      item.addEventListener('click', () => {
+        profile.stageIdx = idx;
+        saveProfile();
+        document.getElementById('modal-stage').classList.remove('open');
+        startNewGame();
+      });
+      list.appendChild(item);
+    });
+  }
+  function openStageModal() {
+    viewTierIdx = STAGES[profile.stageIdx].tierIdx;
+    renderStageList();
+    document.getElementById('modal-stage').classList.add('open');
+  }
+
+  // 첫 화면 모드 선택 & 상단 홈 버튼 이벤트
+  document.getElementById('btn-home').addEventListener('click', openHomeScreen);
+  document.getElementById('mode-dojo').addEventListener('click', () => startMode('dojo'));
+  document.getElementById('mode-free').addEventListener('click', () => startMode('free'));
+  document.getElementById('mode-speed').addEventListener('click', () => startMode('speed'));
+  document.querySelectorAll('#home-free-diffs .diff-pill').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      freeDiff = Number(btn.dataset.diff);
+      document.querySelectorAll('#home-free-diffs .diff-pill').forEach(b => b.classList.toggle('active', b === btn));
+    });
+  });
+  document.getElementById('btn-home-sound').addEventListener('click', () => {
+    soundOn = !soundOn;
+    document.getElementById('btn-sound').textContent = soundOn ? '🔊 소리' : '🔇 무음';
+    document.getElementById('btn-home-sound').textContent = soundOn ? '🔊 소리 켜짐' : '🔇 무음';
+    if (soundOn) playSlap(false);
+  });
+
+  document.getElementById('btn-sound').addEventListener('click', () => {
+    soundOn = !soundOn;
+    document.getElementById('btn-sound').textContent = soundOn ? '🔊 소리' : '🔇 무음';
+    document.getElementById('btn-home-sound').textContent = soundOn ? '🔊 소리 켜짐' : '🔇 무음';
+    if (soundOn) playSlap(false);
+  });
+  document.getElementById('btn-speed').textContent = profile.fast ? '⚡ 빠름' : '⚡ 보통';
+  document.getElementById('btn-speed').addEventListener('click', () => {
+    profile.fast = !profile.fast;
+    document.getElementById('btn-speed').textContent = profile.fast ? '⚡ 빠름' : '⚡ 보통';
+    saveProfile();
+    showFx(profile.fast ? '⚡ 빠르게 치기 모드!' : '⚡ 보통 속도 모드');
+  });
+  document.getElementById('btn-stage').addEventListener('click', openStageModal);
+  document.getElementById('opp-ico').addEventListener('click', () => { if (gameMode === 'dojo') openStageModal(); });
+  document.getElementById('btn-stage-close').addEventListener('click', () => document.getElementById('modal-stage').classList.remove('open'));
+  document.getElementById('btn-new').addEventListener('click', () => startNewGame());
+  document.getElementById('btn-next-round').addEventListener('click', () => startNewGame());
+
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').then(() => {
+      document.getElementById('offline-badge').textContent = '오프라인·광고0%';
+      document.getElementById('home-offline-note').textContent = '✈️ 오프라인 저장 완료 · 데이터 없이 가능!';
+    }).catch(() => {});
+  }
+
+  openHomeScreen();
+})();
+</script>
+</body>
+</html>
